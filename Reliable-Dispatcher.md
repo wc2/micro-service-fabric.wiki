@@ -16,7 +16,7 @@ A use-case for the `ReliableDispatcher<T>` is a micro service that performs some
 
 `IReliableDispatcher<T>` defines an interface for a component that implements a reliable dispatcher. `ReliableDispatcher<T>` implements this interface.
 
-The `ReliableDispatcher<T>` class provides an implementation of a dispatcher using an `IReliableQueue<T>` to store the messages. It has a `RunAsync` method that accepts a `DispatcherTask<T>` that is invoked whenever an item is enqueued on the `IReliableQueue<T>`.
+The `ReliableDispatcher<T>` class provides an implementation of a dispatcher using an `IReliableQueue<T>` to store the messages. It has a `RunAsync` method that accepts a `DispatcherTask<T>` that is invoked whenever an item is enqueued on the `IReliableQueue<T>`. Since the implementation uses an `IReliableQueue<T>` under the hood, items enqueued are dequeued and despatched in a [FIFO]()https://en.wikipedia.org/wiki/FIFO_(computing_and_electronics) basis.
 
 ## How to use
 
@@ -38,3 +38,37 @@ To call `RunAsync` you will need to provide a `DispatcherTask<T>` delegate. This
 The delegate will be passed a reference to the `ITransaction` that was used to dequeue an item from the underlying `IReliableQueue<T>`. This helps to ensure the atomicity of the process. The `ITransaction` should be used whenever reliable state needs to be mutated within the same transactional scope as the dequeuing of the item.
 
 > **Important**: the `ITransaction` passed to the `DispatcherTask<T>` delegate **should not be committed** by the delegate. This commit will be done by the `ReliableDispatcher<T>` once the delegate has completed its work.
+
+## Example
+
+In this example, we will create a Service Fabric **Stateful Service** that maintains a counter. The service will expose endpoints for incrementing and querying the current value of the counter. The incrementing of the counter will be split up into: enqueuing the request to increment the counter and performing the work of incrementing the counter. A `ReliableDispatcher<T>` will be used to for coordinating, running and dispatching the work.
+
+It is assumed that you have an understanding of [Service Fabric Stateful Services](https://azure.microsoft.com/en-us/documentation/articles/service-fabric-reliable-services-introduction/) before you begin this example.
+
+> **Info**: This example was written against **Service Fabric SDK 1.2** using **Visual Studio 2015**.
+
+### Create the app and counter service
+
+0. From **Visual Studio**, create a blank new **Service Fabric Application** and call it **CounterApp**.
+0. You will be prompted to add a service: select a **Stateful Service** and call it **CounterService**.
+0. Right-click over **Solution 'CounterApp'** and select **Add>New Project...**
+0. Add a **Class Library** and call it **CounterService.Api**.
+0. Remove **Class1** from **CounterService.Api**.
+0. In **CounterService.Api** add two new interfaces with the following definitions:
+
+```
+    public interface IIncrementCounter
+    {
+        Task IncrementCounterAsync(int incrementBy);
+    }
+
+    public interface IQueryCounter
+    {
+        Task<int> GetCounterAsync();
+    }
+```
+
+### Create a Web API to expose HTTP endpoints for querying and incrementing the counter
+
+0. Right-click over **Services** under **CounterApp* and select **Add>New Service Fabric Service...**
+0. Select **Stateless Web API** and call it **CounterWebApi**.
