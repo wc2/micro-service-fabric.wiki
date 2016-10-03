@@ -122,7 +122,28 @@ internal sealed class CounterService : StatefulService, IIncrementCounter, IQuer
     }
 ```
 
-0. Add a **Service Remoting** listener by overriding `CreateServiceReplicaListeners`:
+0. Implement the endpoint for querying the counter's current value:
+
+```
+    async Task<int> IQueryCounter.GetCounterAsync()
+    {
+        var counters = await StateManager.GetOrAddAsync<IReliableDictionary<string, int>>("Counters").ConfigureAwait(false);
+        int counter;
+
+        using (var transaction = StateManager.CreateTransaction())
+        {
+            var counterValue = await counters.TryGetValueAsync(transaction, "Counter").ConfigureAwait(false);
+            counter = counterValue.HasValue
+                ? counterValue.Value
+                : 0;
+            await transaction.CommitAsync().ConfigureAwait(false);
+        }
+
+        return counter;
+    }
+```
+
+0. Finally, add a **Service Remoting** listener by overriding `CreateServiceReplicaListeners` (this will allow Service Fabric to use Service Remoting to create client connections to the service):
 
 ```
     using using Microsoft.ServiceFabric.Services.Remoting.Runtime;
