@@ -76,7 +76,7 @@ It is assumed that you have an understanding of [Service Fabric Stateful Service
 0. Construct an instance of `IReliableDispatcher<int>` and store it in a class-level field:
 
 ```
-    private readonly IReliableDispatcher<int> _reliableDispatcher;
+        private readonly IReliableDispatcher<int> _reliableDispatcher;
 
         public CounterService(StatefulServiceContext context)
             : base(context)
