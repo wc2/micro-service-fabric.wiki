@@ -8,15 +8,15 @@ It's common for a piece of software to decouple the queueing of work from the ex
 
 The [MicroServiceFabric.Dispatcher](https://www.nuget.org/packages/MicroServiceFabric.Dispatcher/) package builds upon Service Fabric Reliable [Stateful] Services to provide a definition, `IReliableDispatcher<T>`, and an implementation `ReliableDispatcher<T>`, of a *reliable* dispatcher.
 
+By using the `ReliableDispatcher<T>` you can separate out the boilerplating involved in establishing and maintaining a run loop and your domain logic: this is a very good thing!
+
+A use-case for the `ReliableDispatcher<T>` is a micro service that performs some function on enqueued work.
+
 ## IReliableDispatcher and ReliableDispatcher
 
 `IReliableDispatcher<T>` defines an interface for a component that implements a reliable dispatcher. `ReliableDispatcher<T>` implements this interface.
 
 The `ReliableDispatcher<T>` class provides an implementation of a dispatcher using an `IReliableQueue<T>` to store the messages. It has a `RunAsync` method that accepts a `DispatcherTask<T>` that is invoked whenever an item is enqueued on the `IReliableQueue<T>`.
-
-By using the `ReliableDispatcher<T>` you can separate out the boilerplating involved in establishing and maintaining a run loop and your domain logic: this is a very good thing!
-
-A use-case for the `ReliableDispatcher<T>` is a micro service that performs some function on enqueued work.
 
 ## How to use
 
@@ -25,4 +25,16 @@ The `IReliableDispatcher<T>` defines two methods:
 * `EnqueueAsync(T item);`
 * `RunAsync(DispatcherTask<T> dispatcherTask, CancellationToken token);`
 
-Work should be enqueued for dispatching using the `EnqueueAsync` method.
+Work should be enqueued for dispatching using the `EnqueueAsync` method. When a call is made to `RunAsync`, the dispatcher will return a task that runs continuously until:
+
+* Cancelled (via the passed `CancellationToken`);
+* The `ReliableDispatcher<T>` is disposed (via `Dispose`); or
+* An exception occurs.
+
+To call `RunAsync` you will need to provide a `DispatcherTask<T>` delegate. This delegate will be invoked for every item enqueued. Delegates must have the following signature:
+
+```Task DispatcherTask<in T>(ITransaction transaction, T item, CancellationToken cancellationToken)```
+
+The delegate will be passed a reference to the `ITransaction` that was used to dequeue an item from the underlying `IReliableQueue<T>`. This helps to ensure the atomicity of the process. The `ITransaction` should be used whenever reliable state needs to be mutated within the same transactional scope as the dequeuing of the item.
+
+> **Important**: the `ITransaction` passed to the `DispatcherTask<T>` delegate **should not be committed** by the delegate. This commit will be done by the `ReliableDispatcher<T>` once the delegate has completed its work.
