@@ -13,7 +13,7 @@
 
 ## Why use it?
 
-Here's [why](https://github.com/wc2/micro-service-fabric/wiki/Why-Use-It)
+Here's [why](https://github.com/wc2/micro-service-fabric/wiki/Why-Use-It)!
 
 ## Getting started
 
