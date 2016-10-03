@@ -6,8 +6,8 @@ These tasks include:
 * Bootstrapping a [Stateful Service](https://azure.microsoft.com/en-us/documentation/articles/service-fabric-reliable-services-introduction/);
 * Bootstrapping a [Stateless Service](https://azure.microsoft.com/en-us/documentation/articles/service-fabric-reliable-services-introduction/);
 * Bootstrapping an [OWIN](http://owin.org/) Stateless Service;
-* Creating a dispatcher service; and
-* Implementing a reliable [dispatcher](https://en.wikipedia.org/wiki/Event_loop).
+* Implementing a reliable [dispatcher](https://en.wikipedia.org/wiki/Event_loop); and
+* Creating a dispatcher service.
 
 ## Bootstrapping
 
