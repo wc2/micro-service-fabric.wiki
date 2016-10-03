@@ -54,19 +54,27 @@ It is assumed that you have an understanding of [Service Fabric Stateful Service
 0. Right-click over **Solution 'CounterApp'** and select **Add>New Project...**
 0. Add a **Class Library** and call it **CounterService.Api**.
 0. Remove **Class1** from **CounterService.Api**.
+0. Add a reference to the **Microsoft.ServiceFabric.Services** NuGet package to **CounterService.Api**. We need this to allow us to connect to our service using Service Fabric's [Service Remoting](https://azure.microsoft.com/en-us/documentation/articles/service-fabric-reliable-services-communication-remoting/) feature.
 0. In **CounterService.Api** add two new interfaces with the following definitions:
 
 ```
-    public interface IIncrementCounter
+    public interface IIncrementCounter : Microsoft.ServiceFabric.Services.Remoting.IService
     {
         Task IncrementCounterAsync(int incrementBy);
     }
 
-    public interface IQueryCounter
+    public interface IQueryCounter : Microsoft.ServiceFabric.Services.Remoting.IService
     {
         Task<int> GetCounterAsync();
     }
 ```
+
+**CounterService.Api** contains the interfaces to our **CounterService**. We will use this library and these interfaces later to establish a connection to **CounterService** via Service Fabric's [Service Proxy](https://azure.microsoft.com/en-us/documentation/articles/service-fabric-reliable-services-communication-remoting/) feature.
+
+0. Add a reference to **CounterService.Api** in **CounterService**.
+0. Change the signature of the `CounterService` class to implement `IIncrementCounter` and `IQueryCounter`:
+
+```internal sealed class CounterService : StatefulService, IIncrementCounter, IQueryCounter```
 
 ### Create a Web API to expose HTTP endpoints for querying and incrementing the counter
 
