@@ -73,6 +73,12 @@ It is assumed that you have an understanding of [Service Fabric Stateful Service
 
 0. Add a reference to `CounterService.Api` in `CounterService`.
 0. Add a reference to the `MicroServiceFabric.Dispatcher` NuGet package to `CounterService`.
+0. Change the signature of the `CounterService` class to implement `IIncrementCounter` and `IQueryCounter`:
+
+```
+internal sealed class CounterService : StatefulService, IIncrementCounter, IQueryCounter
+```
+
 0. Construct an instance of `IReliableDispatcher<int>` and store it in a class-level field:
 
 ```
@@ -82,14 +88,50 @@ It is assumed that you have an understanding of [Service Fabric Stateful Service
         : base(context)
     {
         _reliableDispatcher = new ReliableDispatcher<int>(
-            new Lazy<IReliableQueue<int>>(() => StateManager.GetOrAddAsync<IReliableQueue<int>>("Counter").Result),
+            new Lazy<IReliableQueue<int>>(() => StateManager.GetOrAddAsync<IReliableQueue<int>>("CounterIncrements").Result),
             new TransactionFactory(StateManager));
     }
 ```
 
-0. Change the signature of the `CounterService` class to implement `IIncrementCounter` and `IQueryCounter`:
+0. Implement the endpoint for enqueuing the work for incrementing the counter:
 
-```internal sealed class CounterService : StatefulService, IIncrementCounter, IQueryCounter```
+```
+    Task IIncrementCounter.IncrementCounterAsync(int incrementBy)
+    {
+        return _reliableDispatcher.EnqueueAsync(incrementBy);
+    }
+```
+
+0. Override `RunAsync` to run the `ReliableDispatcher<int>`:
+
+```
+    protected override Task RunAsync(CancellationToken cancellationToken)
+    {
+        return _reliableDispatcher.RunAsync(IncrementCounter, cancellationToken);
+    }
+```
+
+0. Implement the delegate for actually incrementing the counter:
+
+```
+    private async Task IncrementCounter(ITransaction transaction, int item, CancellationToken cancellationtoken)
+    {
+        var counters = await StateManager.GetOrAddAsync<IReliableDictionary<string, int>>("Counters").ConfigureAwait(false);
+        await counters.AddOrUpdateAsync(transaction, "Counter", 0, (key, value) => ++value).ConfigureAwait(false);
+        // Note: no need to commit the transaction as this will happen automatically in the ReliableDispatcher.
+    }
+```
+
+0. Add a **Service Remoting** listener by overriding `CreateServiceReplicaListeners`:
+
+```
+    using using Microsoft.ServiceFabric.Services.Remoting.Runtime;
+    ...
+    protected override IEnumerable<ServiceReplicaListener> CreateServiceReplicaListeners()
+    {
+        return new[] { new ServiceReplicaListener(this.CreateServiceRemotingListener) };
+    }
+```
 
 ### Create a Web API to expose HTTP endpoints for querying and incrementing the counter
 
