@@ -154,7 +154,62 @@ internal sealed class CounterService : StatefulService, IIncrementCounter, IQuer
     }
 ```
 
+If you've followed this far, then your class should look something like [this]().
+
 ### Create a Web API to expose HTTP endpoints for querying and incrementing the counter
+
+Now we have an app, `CounterApp`, that countains a stateful service, `CounterService`, that can maintain a counter whose value can be queried and incremented. We're now going to create a Web Api client that can interact with this service so that we can see it working.
 
 0. Right-click over **Services** under **CounterApp* and select **Add>New Service Fabric Service...**
 0. Select **Stateless Web API** and call it **CounterWebApi**.
+0. Add a reference to `CounterService.Api` in `CounterWebApi`.
+
+### Create a controller for querying the counter
+
+0. Add a new class called `CounterController` to the `Controllers` folder, inheriting from `System.Web.Http.ApiController`.
+0. Construct an instance of `IQueryCounter` using Service Fabric's `ServiceProxy` helper and store it in a class-level field:
+
+```
+    private readonly IQueryCounter _queryCounter;
+
+    public CounterController()
+    {
+        _queryCounter = ServiceProxy.Create<IQueryCounter>(new Uri("fabric:/CounterApp/CounterService"));
+    }
+```
+
+0. Add a method for getting the current counter from the CounterService:
+
+```
+    public async Task<IHttpActionResult> Get()
+    {
+        var counter = await _queryCounter.GetCounterAsync().ConfigureAwait(false);
+        return Ok(counter);
+    }
+```
+
+We now have a http endpoint to act as an interface to our CounterService for querying the current value of the counter. Let's now create an endpoint for incrementing the counter.
+
+### Modify the controller for incrementing the counter
+
+0. Construct an instance of `IIncrementCounter` using Service Fabric's `ServiceProxy` helper and store it in a class-level field:
+
+```
+    private readonly IIncrementCounter _incrementCounter;
+
+    public CounterController()
+    {
+        _queryCounter = ServiceProxy.Create<IQueryCounter>(new Uri("fabric:/CounterApp/CounterService"));
+        _incrementCounter = ServiceProxy.Create<IIncrementCounter>(new Uri("fabric:/CounterApp/CounterService"));
+    }
+```
+
+0. Add a method for posting a value for increment the counter by using the CounterService:
+
+```
+    public async Task<IHttpActionResult> Post([FromBody] int incrementCounterBy)
+    {
+        await _incrementCounter.IncrementCounterAsync(incrementCounterBy).ConfigureAwait(false);
+        return Ok();
+    }
+```
