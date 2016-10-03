@@ -17,7 +17,7 @@ The bootstrapping components that **Micro Service Fabric** includes provides for
 
 See the appropriate page for details on how to bootstrap the different Reliable Services and Actors that Service Fabric supports.
 
-## Dispatcher services and the Reliable Dispatcher
+##  Reliable Dispatcher and dispatcher services
 
 > the event loop, message dispatcher, message loop, message pump, or run loop is a programming construct that waits for and dispatches events or messages in a program
 
