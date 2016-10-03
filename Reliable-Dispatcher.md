@@ -213,3 +213,13 @@ We now have a http endpoint to act as an interface to our CounterService for que
         return Ok();
     }
 ```
+
+### Wrapping up
+
+You should now have a Service Fabric app, `CounterApp`, with a stateful service, `CounterService`, that can maintain a counter that can be queried or incremented by an arbitrary value. We have added a Web Api for providing http endpoints for interfacing with this service. You can make `GET` requests to `api/counter` to get the current value and `POST` integer values to `api/counter` to increment the value of the counter by some arbitrary value.
+
+Under the hood, `CounterService` is using a `ReliableDispatcher<int>` to decouple requests to increment the counter with the actual work of incrementing the counter.
+
+This is a trivial example, but should serve to illustrate how to use the `ReliableDispatcher<T>` class. In this example, we actually built Reliable Dispatcher Service. Since this is a common scenario, an abstract `StatefulDispatcherService<T>` to use to encapsulate this behaviour.
+
+See [Dispatcher Services](https://github.com/wc2/micro-service-fabric/wiki/Dispatcher-Services) for further details.
