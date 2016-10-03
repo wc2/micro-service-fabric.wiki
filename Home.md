@@ -1,5 +1,3 @@
-# Micro Service Fabric
-
 ## Contents
 
 * Introduction
