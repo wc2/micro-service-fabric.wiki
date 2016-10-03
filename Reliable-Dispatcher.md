@@ -49,13 +49,13 @@ It is assumed that you have an understanding of [Service Fabric Stateful Service
 
 ### Create the app and counter service
 
-0. From **Visual Studio**, create a blank new **Service Fabric Application** and call it **CounterApp**.
-0. You will be prompted to add a service: select a **Stateful Service** and call it **CounterService**.
+0. From **Visual Studio**, create a blank new **Service Fabric Application** and call it `CounterApp`.
+0. You will be prompted to add a service: select a **Stateful Service** and call it `CounterService`.
 0. Right-click over **Solution 'CounterApp'** and select **Add>New Project...**
-0. Add a **Class Library** and call it **CounterService.Api**.
-0. Remove **Class1** from **CounterService.Api**.
-0. Add a reference to the **Microsoft.ServiceFabric.Services** NuGet package to **CounterService.Api**. We need this to allow us to connect to our service using Service Fabric's [Service Remoting](https://azure.microsoft.com/en-us/documentation/articles/service-fabric-reliable-services-communication-remoting/) feature.
-0. In **CounterService.Api** add two new interfaces with the following definitions:
+0. Add a **Class Library** and call it `CounterService.Api`.
+0. Remove `Class1` from `CounterService.Api`.
+0. Add a reference to the `Microsoft.ServiceFabric.Services` NuGet package to `CounterService.Api`. We need this to allow us to connect to our service using Service Fabric's [Service Remoting](https://azure.microsoft.com/en-us/documentation/articles/service-fabric-reliable-services-communication-remoting/) feature.
+0. In `CounterService.Api` add two new interfaces with the following definitions:
 
 ```
     public interface IIncrementCounter : Microsoft.ServiceFabric.Services.Remoting.IService
@@ -69,9 +69,24 @@ It is assumed that you have an understanding of [Service Fabric Stateful Service
     }
 ```
 
-**CounterService.Api** contains the interfaces to our **CounterService**. We will use this library and these interfaces later to establish a connection to **CounterService** via Service Fabric's [Service Proxy](https://azure.microsoft.com/en-us/documentation/articles/service-fabric-reliable-services-communication-remoting/) feature.
+`CounterService.Api` contains the interfaces to our `CounterService`. We will use this library and these interfaces later to establish a connection to **CounterService** via Service Fabric's [Service Proxy](https://azure.microsoft.com/en-us/documentation/articles/service-fabric-reliable-services-communication-remoting/) feature.
 
-0. Add a reference to **CounterService.Api** in **CounterService**.
+0. Add a reference to `CounterService.Api` in `CounterService`.
+0. Add a reference to the `MicroServiceFabric.Dispatcher` NuGet package to `CounterService`.
+0. Construct an instance of `IReliableDispatcher<int>` and store it in a class-level field:
+
+```
+    private readonly IReliableDispatcher<int> _reliableDispatcher;
+
+        public CounterService(StatefulServiceContext context)
+            : base(context)
+        {
+            _reliableDispatcher = new ReliableDispatcher<int>(
+                new Lazy<IReliableQueue<int>>(() => StateManager.GetOrAddAsync<IReliableQueue<int>>("Counter").Result),
+                new TransactionFactory(StateManager));
+        }
+```
+
 0. Change the signature of the `CounterService` class to implement `IIncrementCounter` and `IQueryCounter`:
 
 ```internal sealed class CounterService : StatefulService, IIncrementCounter, IQueryCounter```
