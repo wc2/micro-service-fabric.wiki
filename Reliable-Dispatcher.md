@@ -102,19 +102,19 @@ internal sealed class CounterService : StatefulService, IIncrementCounter, IQuer
     }
 ```
 
-0. Override `RunAsync` to run the `ReliableDispatcher<int>`:
+0. Override `RunAsync` to run the `ReliableDispatcher<int>`, dispatching the work to the `IncrementCounterAsync` method:
 
 ```
     protected override Task RunAsync(CancellationToken cancellationToken)
     {
-        return _reliableDispatcher.RunAsync(IncrementCounter, cancellationToken);
+        return _reliableDispatcher.RunAsync(IncrementCounterAsync, cancellationToken);
     }
 ```
 
 0. Implement the delegate for actually incrementing the counter:
 
 ```
-    private async Task IncrementCounter(ITransaction transaction, int item, CancellationToken cancellationtoken)
+    private async Task IncrementCounterAsync(ITransaction transaction, int item, CancellationToken cancellationtoken)
     {
         var counters = await StateManager.GetOrAddAsync<IReliableDictionary<string, int>>("Counters").ConfigureAwait(false);
         await counters.AddOrUpdateAsync(transaction, "Counter", 0, (key, value) => ++value).ConfigureAwait(false);
