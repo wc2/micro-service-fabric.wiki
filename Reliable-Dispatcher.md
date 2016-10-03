@@ -37,7 +37,11 @@ To call `RunAsync` you will need to provide a `DispatcherTask<T>` delegate. This
 
 The delegate will be passed a reference to the `ITransaction` that was used to dequeue an item from the underlying `IReliableQueue<T>`. This helps to ensure the atomicity of the process. The `ITransaction` should be used whenever reliable state needs to be mutated within the same transactional scope as the dequeuing of the item.
 
-> **Important**: the `ITransaction` passed to the `DispatcherTask<T>` delegate **should not be committed** by the delegate. This commit will be done by the `ReliableDispatcher<T>` once the delegate has completed its work.
+### Notes
+
+* The `ITransaction` passed to the `DispatcherTask<T>` delegate **should not be committed** by the delegate. This commit will be done by the `ReliableDispatcher<T>` once the delegate has completed its work.
+* `ReliableDispatcher<T>` uses a `SemaphoreSlim` under the hood to prevent run cycles when there is no work to be done.
+* A `Lazy<IReliableQueue<T>>` is used to construct an instance of `ReliableDispatcher<T>` instead of an instance of `IReliableQueue<T>` to facilitate scenarios where you want to construct instances of the dispatcher when constructing an instance of a stateful service. In these scenarios, injecting an instance of `IReliableQueue<T>` would fail because Service Fabric's `StateManager` is not in a ready state at the time of construction.
 
 ## Example
 
