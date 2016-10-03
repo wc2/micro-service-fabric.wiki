@@ -224,6 +224,6 @@ You should now have a Service Fabric app, `CounterApp`, with a stateful service,
 
 Under the hood, `CounterService` is using a `ReliableDispatcher<int>` to decouple requests to increment the counter with the actual work of incrementing the counter.
 
-This is a trivial example, but should serve to illustrate how to use the `ReliableDispatcher<T>` class. In this example, we actually built Reliable Dispatcher Service. Since this is a common scenario, an abstract `StatefulDispatcherService<T>` to use to encapsulate this behaviour.
+This is a trivial example, but should serve to illustrate how to use the `ReliableDispatcher<T>` class. In this example, we actually built Reliable Dispatcher Service. Since this is a common scenario, an abstract `StatefulDispatcherService<T>`, is provided for use to encapsulate this behaviour.
 
 See [Dispatcher Services](https://github.com/wc2/micro-service-fabric/wiki/Dispatcher-Services) for further details.
