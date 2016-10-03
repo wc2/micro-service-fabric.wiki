@@ -118,10 +118,10 @@ internal sealed class CounterService : StatefulService, IIncrementCounter, IQuer
 0. Implement the delegate for actually incrementing the counter:
 
 ```
-    private async Task IncrementCounterAsync(ITransaction transaction, int item, CancellationToken cancellationtoken)
+    private async Task IncrementCounterAsync(ITransaction transaction, int incrementCounterBy, CancellationToken cancellationtoken)
     {
         var counters = await StateManager.GetOrAddAsync<IReliableDictionary<string, int>>("Counters").ConfigureAwait(false);
-        await counters.AddOrUpdateAsync(transaction, "Counter", 0, (key, value) => ++value).ConfigureAwait(false);
+        await counters.AddOrUpdateAsync(transaction, "Counter", 0, (key, value) => value + incrementCounterBy).ConfigureAwait(false);
         // Note: no need to commit the transaction as this will happen automatically in the ReliableDispatcher.
     }
 ```
@@ -178,7 +178,9 @@ Now we have an app, `CounterApp`, that countains a stateful service, `CounterSer
 
     public CounterController()
     {
-        _queryCounter = ServiceProxy.Create<IQueryCounter>(new Uri("fabric:/CounterApp/CounterService"));
+        var serviceUri = new Uri("fabric:/CounterApp/CounterService");
+        var partitionKey = new ServicePartitionKey(0);
+        _queryCounter = ServiceProxy.Create<IQueryCounter>(serviceUri, partitionKey);
     }
 ```
 
@@ -203,8 +205,10 @@ We now have a http endpoint to act as an interface to our CounterService for que
 
     public CounterController()
     {
-        _queryCounter = ServiceProxy.Create<IQueryCounter>(new Uri("fabric:/CounterApp/CounterService"));
-        _incrementCounter = ServiceProxy.Create<IIncrementCounter>(new Uri("fabric:/CounterApp/CounterService"));
+        var serviceUri = new Uri("fabric:/CounterApp/CounterService");
+        var partitionKey = new ServicePartitionKey(0);
+        _queryCounter = ServiceProxy.Create<IQueryCounter>(serviceUri, partitionKey);
+        _incrementCounter = ServiceProxy.Create<IIncrementCounter>(serviceUri, partitionKey);
     }
 ```
 
