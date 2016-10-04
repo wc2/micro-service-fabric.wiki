@@ -45,11 +45,11 @@ The delegate will be passed a reference to the `ITransaction` that was used to d
 
 ## Example
 
+> **Info**: The code for this example can be found in the [Samples](https://github.com/wc2/micro-service-fabric/tree/master/Samples/CounterApp_ReliableDispatcher) folder of the repo.
+
 In this example, we will create a Service Fabric **Stateful Service** that maintains a counter. The service will expose endpoints for incrementing and querying the current value of the counter. The incrementing of the counter will be split up into: enqueuing the request to increment the counter and performing the work of incrementing the counter. A `ReliableDispatcher<T>` will be used to for coordinating, running and dispatching the work.
 
 It is assumed that you have an understanding of [Service Fabric Stateful Services](https://azure.microsoft.com/en-us/documentation/articles/service-fabric-reliable-services-introduction/) before you begin this example.
-
-> **Info**: The code for this example can be found in the [Samples](https://github.com/wc2/micro-service-fabric/tree/master/Samples/CounterApp_ReliableDispatcher) folder of the repo.
 
 > **Info**: This example was written against **Service Fabric SDK 1.2** using **Visual Studio 2015**.
 
