@@ -1,1 +1,1 @@
-Coming soon.
+**Coming Soon**: [Bootstrapping OWIN Stateless Services](https://github.com/wc2/micro-service-fabric/issues/5)
