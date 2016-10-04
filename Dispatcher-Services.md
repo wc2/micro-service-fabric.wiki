@@ -1,3 +1,18 @@
+## Contents
+
+* [Introduction](https://github.com/wc2/micro-service-fabric/wiki/Dispatcher-Services#introduction)
+* [StatefulDispatcherService](https://github.com/wc2/micro-service-fabric/wiki/Dispatcher-Services#statefuldispatcherservice)
+* [How to use](https://github.com/wc2/micro-service-fabric/wiki/Dispatcher-Services#how-to-use)
+    * [Notes](https://github.com/wc2/micro-service-fabric/wiki/Dispatcher-Services#notes)
+* [Example](https://github.com/wc2/micro-service-fabric/wiki/Dispatcher-Services#example)
+    * [Create the app and counter service](https://github.com/wc2/micro-service-fabric/wiki/Dispatcher-Services#create-the-app-and-counter-service)
+    * [Create a Web API to expose HTTP endpoints for querying and incrementing the counter](https://github.com/wc2/micro-service-fabric/wiki/Dispatcher-Services#create-a-web-api-to-expose-http-endpoints-for-querying-and-incrementing-the-counter)
+    * [Create a controller for querying the counter](https://github.com/wc2/micro-service-fabric/wiki/Dispatcher-Services#create-a-controller-for-querying-the-counter)
+    * [Modify the controller for incrementing the counter](https://github.com/wc2/micro-service-fabric/wiki/Dispatcher-Services#create-a-controller-for-querying-the-counter)
+    * [Wrapping up](https://github.com/wc2/micro-service-fabric/wiki/Dispatcher-Services#wrapping-up)
+
+## Introduction
+
 > the event loop, message dispatcher, message loop, message pump, or run loop is a programming construct that waits for and dispatches events or messages in a program
 
 It's common for a piece of software to decouple the queueing of work from the execution of the work. Since queuing work tends to be quicker than performing the work itself, this can often increase the throughput of the system.
