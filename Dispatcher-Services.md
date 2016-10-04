@@ -93,17 +93,11 @@ internal sealed class CounterService : StatefulDispatcherService<int>, IIncremen
 0. Define a default constructor:
 
 ```
-    public CounterService(StatefulServiceContext serviceContext, IReliableDispatcher<int> reliableDispatcher)
-            : base(serviceContext, reliableDispatcher)
+    public CounterService(StatefulServiceContext serviceContext, IReliableStateManagerReplica reliableStateManagerReplica, IReliableDispatcher<int> reliableDispatcher)
+            : base(serviceContext, reliableStateManagerReplica, reliableDispatcher)
     {
     }
 ```
-
-0. Modify `Program.cs` to construct an instance of `CounterService`:
-
-```
-```
-
 
 0. Implement the endpoint for enqueuing the work for incrementing the counter:
 
@@ -120,7 +114,7 @@ internal sealed class CounterService : StatefulDispatcherService<int>, IIncremen
     public override async Task OnItemDispatchedAsync(ITransaction transaction, int incrementCounterBy, CancellationToken cancellationtoken)
     {
         var counters = await StateManager.GetOrAddAsync<IReliableDictionary<string, int>>("Counters").ConfigureAwait(false);
-        await counters.AddOrUpdateAsync(transaction, "Counter", 0, (key, value) => value + incrementCounterBy).ConfigureAwait(false);
+        await counters.AddOrUpdateAsync(transaction, "Counter", incrementCounterBy, (key, value) => value + incrementCounterBy).ConfigureAwait(false);
         // Note: no need to commit the transaction as this will happen automatically in the ReliableDispatcher.
     }
 ```
@@ -146,7 +140,7 @@ internal sealed class CounterService : StatefulDispatcherService<int>, IIncremen
     }
 ```
 
-0. Finally, add a **Service Remoting** listener by overriding `CreateServiceReplicaListeners` (this will allow Service Fabric to use Service Remoting to create client connections to the service):
+0. Add a **Service Remoting** listener by overriding `CreateServiceReplicaListeners` (this will allow Service Fabric to use Service Remoting to create client connections to the service):
 
 ```
     using using Microsoft.ServiceFabric.Services.Remoting.Runtime;
@@ -155,6 +149,28 @@ internal sealed class CounterService : StatefulDispatcherService<int>, IIncremen
     {
         return new[] { new ServiceReplicaListener(this.CreateServiceRemotingListener) };
     }
+```
+
+0. Modify `Program.cs` to construct an instance of `CounterService`:
+
+```
+    private static CounterService CreateCounterService(StatefulServiceContext context)
+    {
+        IReliableStateManagerReplica stateManager = new ReliableStateManager(context);
+
+        var reliableDispatcher = new ReliableDispatcher<int>(
+            new Lazy<IReliableQueue<int>>(
+                () => stateManager.GetOrAddAsync<IReliableQueue<int>>("CounterIncrements").Result),
+            new TransactionFactory(stateManager));
+
+        return new CounterService(context, stateManager, reliableDispatcher);
+    }
+```
+
+0. Also in `Program.cs`, replace the line that makes a call to `ServiceRuntime.RegisterServiceAsync` with:
+
+```
+ServiceRuntime.RegisterServiceAsync("CounterServiceType", CreateCounterService).GetAwaiter().GetResult();
 ```
 
 If you've followed this far, then your class should look something like [this](https://github.com/wc2/micro-service-fabric/blob/master/Samples/CounterApp_ReliableDispatcher/CounterService/CounterService.cs).
