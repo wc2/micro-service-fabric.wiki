@@ -173,6 +173,8 @@ internal sealed class CounterService : StatefulDispatcherService<int>, IIncremen
 ServiceRuntime.RegisterServiceAsync("CounterServiceType", CreateCounterService).GetAwaiter().GetResult();
 ```
 
+> **Note**: It is intended that these last two steps be done by a dependency injection framework and you are encouraged to consider [bootstrapping your stateful service](https://github.com/wc2/micro-service-fabric/wiki/Bootstrapping-Stateful-Services) in a real service.
+
 If you've followed this far, then your class should look something like [this](https://github.com/wc2/micro-service-fabric/blob/master/Samples/CounterApp_ReliableDispatcher/CounterService/CounterService.cs).
 
 ### Create a Web API to expose HTTP endpoints for querying and incrementing the counter
