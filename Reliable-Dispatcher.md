@@ -179,7 +179,7 @@ If you've followed this far, then your class should look something like [this](h
 
 ### Create a Web API to expose HTTP endpoints for querying and incrementing the counter
 
-Now we have an app, `CounterApp`, that countains a stateful service, `CounterService`, that can maintain a counter whose value can be queried and incremented. We're now going to create a Web Api client that can interact with this service so that we can see it working.
+Now we have an app, `CounterApp`, that contains a stateful service, `CounterService`, that can maintain a counter whose value can be queried and incremented. We're now going to create a Web Api client that can interact with this service so that we can see it working.
 
 0. Right-click over **Services** under **CounterApp** and select **Add>New Service Fabric Service...**
 0. Select **Stateless Web API** and call it **CounterWebApi**.
