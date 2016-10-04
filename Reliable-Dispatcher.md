@@ -16,7 +16,7 @@ A use-case for the `ReliableDispatcher<T>` is a micro service that performs some
 
 `IReliableDispatcher<T>` defines an interface for a component that implements a reliable dispatcher. `ReliableDispatcher<T>` implements this interface.
 
-The `ReliableDispatcher<T>` class provides an implementation of a dispatcher using an `IReliableQueue<T>` to store the messages. It has a `RunAsync` method that accepts a `DispatcherTask<T>` that is invoked whenever an item is enqueued on the `IReliableQueue<T>`. Since the implementation uses an `IReliableQueue<T>` under the hood, items enqueued are dequeued and despatched in a [FIFO]()https://en.wikipedia.org/wiki/FIFO_(computing_and_electronics) basis.
+The `ReliableDispatcher<T>` class provides an implementation of a dispatcher using an `IReliableQueue<T>` to store the messages. It has a `RunAsync` method that accepts a `DispatcherTask<T>` that is invoked whenever an item is enqueued on the `IReliableQueue<T>`. Since the implementation uses an `IReliableQueue<T>` under the hood, items enqueued are dequeued and despatched in a [FIFO](https://en.wikipedia.org/wiki/FIFO_(computing_and_electronics)) basis.
 
 ## How to use
 
