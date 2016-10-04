@@ -14,11 +14,24 @@ The [MicroServiceFabric.Dispatcher](https://www.nuget.org/packages/MicroServiceF
 
 `StatefulDispatcherService<T>` defines an abstract base class that you can inherit from when you want to build a stateful service that runs a reliable dispatcher. Under the hood, `StatefulDispatcherService<T>` requires an instance of an `IReliableDispatcher<T>` when constructing. It is intended that this be done by a dependency injection framework and you are encouraged to consider [bootstrapping your stateful service](https://github.com/wc2/micro-service-fabric/wiki/Bootstrapping-Stateful-Services).
 
-The `StatefulDispatcherService<T>` abstract base class exposes a field, `ReliableDispatcher`, that should be used to enqueue items. The abstract base class also defines an abstract method, `OnItemDispatched` that should be overridden in classes that inherit from the base class. `OnItemDispatched` is invoked by the service whenever an item is enqueued on `ReliableDispatcher`.
+The `StatefulDispatcherService<T>` abstract base class exposes a field, `ReliableDispatcher`, that should be used to enqueue items. The abstract base class also defines an abstract method, `OnItemDispatchedAsync` that should be overridden in classes that inherit from the base class. `OnItemDispatched` is invoked by the service whenever an item is enqueued on `ReliableDispatcher`.
 
 > **Info**: See [Reliable Dispatcher](https://github.com/wc2/micro-service-fabric/wiki/Reliable-Dispatcher) for further information.
 
 ## How to use
+
+The `StatefulDispatcherService<T>` abstract base class defines a single abstract method:
+
+* `OnItemDispatchedAsync`
+
+Work should be enqueued using `EnqueueAsync` method on the `ReliableDispatcher` field. `StatefulDispatcherService<T>` is configured such that when a call is made to `EnqueueAsync` the dispatcher will invoke `OnItemDispatchedAsync`.
+
+`OnItemDispatchedAsync` will be passed a reference to the ITransaction that was used to dequeue an item from the underlying IReliableQueue<T>. This helps to ensure the atomicity of the process. The ITransaction should be used whenever reliable state needs to be mutated within the same transactional scope as the dequeuing of the item.
+
+### Notes
+
+* The `ITransaction` passed to the `DispatcherTask<T>` delegate **should not be committed** by the delegate. This commit will be done by the `ReliableDispatcher<T>` once the delegate has completed its work.
+* `ReliableDispatcher<T>` uses a `SemaphoreSlim` under the hood to prevent run cycles when there is no work to be done.
 
 ## Example
 
