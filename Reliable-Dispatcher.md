@@ -1,15 +1,15 @@
 ## Contents
 
 * [Introduction](https://github.com/wc2/micro-service-fabric/wiki/Reliable-Dispatcher#introduction)
-* [`IReliableDispatcher<T> and ReliableDispatcher<T>](https://github.com/wc2/micro-service-fabric/wiki/Reliable-Dispatcher#ireliabledispatcher-and-reliabledispatcher)
+* [IReliableDispatcher<T> and ReliableDispatcher<T>](https://github.com/wc2/micro-service-fabric/wiki/Reliable-Dispatcher#ireliabledispatcher-and-reliabledispatcher)
 * [How to use](https://github.com/wc2/micro-service-fabric/wiki/Reliable-Dispatcher#how-to-use)
-** [Notes](https://github.com/wc2/micro-service-fabric/wiki/Reliable-Dispatcher#notes)
+    * [Notes](https://github.com/wc2/micro-service-fabric/wiki/Reliable-Dispatcher#notes)
 * [Example](https://github.com/wc2/micro-service-fabric/wiki/Reliable-Dispatcher#example)
-** [Create the app and counter service](https://github.com/wc2/micro-service-fabric/wiki/Reliable-Dispatcher#create-the-app-and-counter-service)
-** [Create a Web API to expose HTTP endpoints for querying and incrementing the counter](https://github.com/wc2/micro-service-fabric/wiki/Reliable-Dispatcher#create-a-web-api-to-expose-http-endpoints-for-querying-and-incrementing-the-counter)
-** [Create a controller for querying the counter](https://github.com/wc2/micro-service-fabric/wiki/Reliable-Dispatcher#create-a-controller-for-querying-the-counter)
-** [Modify the controller for incrementing the counter](https://github.com/wc2/micro-service-fabric/wiki/Reliable-Dispatcher#create-a-controller-for-querying-the-counter)
-** [Wrapping up](https://github.com/wc2/micro-service-fabric/wiki/Reliable-Dispatcher#wrapping-up)
+    * [Create the app and counter service](https://github.com/wc2/micro-service-fabric/wiki/Reliable-Dispatcher#create-the-app-and-counter-service)
+    * [Create a Web API to expose HTTP endpoints for querying and incrementing the counter](https://github.com/wc2/micro-service-fabric/wiki/Reliable-Dispatcher#create-a-web-api-to-expose-http-endpoints-for-querying-and-incrementing-the-counter)
+    * [Create a controller for querying the counter](https://github.com/wc2/micro-service-fabric/wiki/Reliable-Dispatcher#create-a-controller-for-querying-the-counter)
+    * [Modify the controller for incrementing the counter](https://github.com/wc2/micro-service-fabric/wiki/Reliable-Dispatcher#create-a-controller-for-querying-the-counter)
+    * [Wrapping up](https://github.com/wc2/micro-service-fabric/wiki/Reliable-Dispatcher#wrapping-up)
 
 ## Introduction
 
