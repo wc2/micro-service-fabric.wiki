@@ -49,6 +49,8 @@ In this example, we will create a Service Fabric **Stateful Service** that maint
 
 It is assumed that you have an understanding of [Service Fabric Stateful Services](https://azure.microsoft.com/en-us/documentation/articles/service-fabric-reliable-services-introduction/) before you begin this example.
 
+> **Info**: The code for this example can be found in the [Samples](https://github.com/wc2/micro-service-fabric/tree/master/Samples/CounterApp_ReliableDispatcher) folder of the repo.
+
 > **Info**: This example was written against **Service Fabric SDK 1.2** using **Visual Studio 2015**.
 
 ### Create the app and counter service
@@ -158,7 +160,7 @@ internal sealed class CounterService : StatefulService, IIncrementCounter, IQuer
     }
 ```
 
-If you've followed this far, then your class should look something like [this]().
+If you've followed this far, then your class should look something like [this](https://github.com/wc2/micro-service-fabric/blob/master/Samples/CounterApp_ReliableDispatcher/CounterService/CounterService.cs).
 
 ### Create a Web API to expose HTTP endpoints for querying and incrementing the counter
 
@@ -221,6 +223,8 @@ We now have a http endpoint to act as an interface to our CounterService for que
         return Ok();
     }
 ```
+
+If you've followed along, then your class should look something like [this](https://github.com/wc2/micro-service-fabric/blob/master/Samples/CounterApp_ReliableDispatcher/CounterWebApi/Controllers/CounterController.cs).
 
 ### Wrapping up
 
