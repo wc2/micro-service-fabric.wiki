@@ -8,7 +8,7 @@
     * [Create the app and counter service](https://github.com/wc2/micro-service-fabric/wiki/Dispatcher-Services#create-the-app-and-counter-service)
     * [Create a Web API to expose HTTP endpoints for querying and incrementing the counter](https://github.com/wc2/micro-service-fabric/wiki/Dispatcher-Services#create-a-web-api-to-expose-http-endpoints-for-querying-and-incrementing-the-counter)
     * [Create a controller for querying the counter](https://github.com/wc2/micro-service-fabric/wiki/Dispatcher-Services#create-a-controller-for-querying-the-counter)
-    * [Modify the controller for incrementing the counter](https://github.com/wc2/micro-service-fabric/wiki/Dispatcher-Services#create-a-controller-for-querying-the-counter)
+    * [Modify the controller for incrementing the counter](https://github.com/wc2/micro-service-fabric/wiki/Dispatcher-Services#modify-the-controller-for-incrementing-the-counter)
     * [Wrapping up](https://github.com/wc2/micro-service-fabric/wiki/Dispatcher-Services#wrapping-up)
 
 ## Introduction
