@@ -95,7 +95,7 @@ internal sealed class CounterService : StatefulDispatcherService<int>, IIncremen
 ```
     Task IIncrementCounter.IncrementCounterAsync(int incrementBy)
     {
-        return _reliableDispatcher.EnqueueAsync(incrementBy);
+        return ReliableDispatcher.EnqueueAsync(incrementBy);
     }
 ```
 
@@ -206,14 +206,14 @@ We now have a http endpoint to act as an interface to our CounterService for que
     }
 ```
 
-If you've followed along, then your class should look something like [this](https://github.com/wc2/micro-service-fabric/blob/master/Samples/CounterApp_ReliableDispatcher/CounterWebApi/Controllers/CounterController.cs).
+If you've followed along, then your class should look something like [this](https://github.com/wc2/micro-service-fabric/blob/master/Samples/CounterApp_StatefulDispatcherService/CounterWebApi/Controllers/CounterController.cs).
 
 ### Wrapping up
 
 You should now have a Service Fabric app, `CounterApp`, with a stateful service, `CounterService`, that can maintain a counter that can be queried or incremented by an arbitrary value. We have added a Web Api for providing http endpoints for interfacing with this service. You can make `GET` requests to `api/counter` to get the current value and `POST` integer values to `api/counter` to increment the value of the counter by some arbitrary value.
 
-Under the hood, `CounterService` is using a `ReliableDispatcher<int>` to decouple requests to increment the counter with the actual work of incrementing the counter.
+Under the hood, `CounterService` is inheriting `StatefulDispatcherService<int>` to decouple requests to increment the counter with the actual work of incrementing the counter.
 
-This is a trivial example, but should serve to illustrate how to use the `ReliableDispatcher<T>` class. In this example, we actually built Reliable Dispatcher Service. Since this is a common scenario, an abstract `StatefulDispatcherService<T>`, is provided for use to encapsulate this behaviour.
+This is a trivial example, but should serve to illustrate how to use the `StatefulDispatcherService<T>` class. `StatefulDispatcherService<T>` uses an `IReliableDispatcher<T>` for enqueuing and dispatching work to the `OnItemDispatchedAsync` method.
 
-See [Dispatcher Services](https://github.com/wc2/micro-service-fabric/wiki/Dispatcher-Services) for further details.
+See [Reliable Dispatcher](https://github.com/wc2/micro-service-fabric/wiki/Reliable-Dispatcher) for further details.
