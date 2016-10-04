@@ -138,7 +138,7 @@ internal sealed class CounterService : StatefulService, IIncrementCounter, IQuer
     private async Task IncrementCounterAsync(ITransaction transaction, int incrementCounterBy, CancellationToken cancellationtoken)
     {
         var counters = await StateManager.GetOrAddAsync<IReliableDictionary<string, int>>("Counters").ConfigureAwait(false);
-        await counters.AddOrUpdateAsync(transaction, "Counter", 0, (key, value) => value + incrementCounterBy).ConfigureAwait(false);
+        await counters.AddOrUpdateAsync(transaction, "Counter", incrementCounterBy, (key, value) => value + incrementCounterBy).ConfigureAwait(false);
         // Note: no need to commit the transaction as this will happen automatically in the ReliableDispatcher.
     }
 ```
