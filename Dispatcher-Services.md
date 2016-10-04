@@ -69,25 +69,26 @@ It is assumed that you have an understanding of [Service Fabric Stateful Service
 
 0. Add a reference to `CounterService.Api` in `CounterService`.
 0. Add a reference to the `MicroServiceFabric.Dispatcher` NuGet package to `CounterService`.
-0. Change the signature of the `CounterService` class to implement `IIncrementCounter` and `IQueryCounter`:
+0. Change the signature of the `CounterService` class to inherit from `StatefulDispatcherService<int>` and implement `IIncrementCounter` and `IQueryCounter`:
 
 ```
-internal sealed class CounterService : StatefulService, IIncrementCounter, IQueryCounter
+internal sealed class CounterService : StatefulDispatcherService<int>, IIncrementCounter, IQueryCounter
 ```
 
-0. Construct an instance of `IReliableDispatcher<int>` and store it in a class-level field:
+0. Define a default constructor:
 
 ```
-    private readonly IReliableDispatcher<int> _reliableDispatcher;
-
-    public CounterService(StatefulServiceContext context)
-        : base(context)
+    public CounterService(StatefulServiceContext serviceContext, IReliableDispatcher<int> reliableDispatcher)
+            : base(serviceContext, reliableDispatcher)
     {
-        _reliableDispatcher = new ReliableDispatcher<int>(
-            new Lazy<IReliableQueue<int>>(() => StateManager.GetOrAddAsync<IReliableQueue<int>>("CounterIncrements").Result),
-            new TransactionFactory(StateManager));
     }
 ```
+
+0. Modify `Program.cs` to construct an instance of `CounterService`:
+
+```
+```
+
 
 0. Implement the endpoint for enqueuing the work for incrementing the counter:
 
@@ -98,19 +99,10 @@ internal sealed class CounterService : StatefulService, IIncrementCounter, IQuer
     }
 ```
 
-0. Override `RunAsync` to run the `ReliableDispatcher<int>`, dispatching the work to the `IncrementCounterAsync` method:
+0. Override `OnItemDispatchedAsync` to implement incrementing the counter:
 
 ```
-    protected override Task RunAsync(CancellationToken cancellationToken)
-    {
-        return _reliableDispatcher.RunAsync(IncrementCounterAsync, cancellationToken);
-    }
-```
-
-0. Implement the delegate for actually incrementing the counter:
-
-```
-    private async Task IncrementCounterAsync(ITransaction transaction, int incrementCounterBy, CancellationToken cancellationtoken)
+    public override async Task OnItemDispatchedAsync(ITransaction transaction, int incrementCounterBy, CancellationToken cancellationtoken)
     {
         var counters = await StateManager.GetOrAddAsync<IReliableDictionary<string, int>>("Counters").ConfigureAwait(false);
         await counters.AddOrUpdateAsync(transaction, "Counter", 0, (key, value) => value + incrementCounterBy).ConfigureAwait(false);
