@@ -1,1 +1,1 @@
-Coming soon.
+**Coming Soon**: [Bootstrapping Stateful Services](https://github.com/wc2/micro-service-fabric/issues/3)
